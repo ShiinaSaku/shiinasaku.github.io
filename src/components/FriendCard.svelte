@@ -55,10 +55,9 @@
 
 <div class="scene">
   <div
-    class="card group"
+    class={["card group", { hovering }]}
     role="group"
     aria-label={`${friend.name} — ${friend.location}`}
-    class:hovering={hovering}
     style:--rx="{rx}deg"
     style:--ry="{ry}deg"
     style:--mx="{mx}%"

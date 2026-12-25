@@ -5,10 +5,10 @@ import type { RenderFunction } from "astro-takumi";
  * Ciruela ("Site Sans") carries display type; Zen Maru Gothic ("Site JP") covers Japanese.
  */
 
-const INK = "#1c1917";
-const PAPER = "#faf9f5";
-const VERMILION = "#d4542f";
-const VERMILION_SOFT = "#e27a5f";
+const INK = "#1a1410";
+const PAPER = "#f3eadc";
+const VERMILION = "#c4452d";
+const VERMILION_SOFT = "#d86a4c";
 const STONE = "#78716c";
 const STONE_FAINT = "#a8a29e";
 const HAIRLINE = "#e7e5e4";
@@ -249,7 +249,7 @@ export const renderOgImage: RenderFunction = async ({ title, description, pathna
               maxWidth: "880px",
             }}
           >
-            Software should feel calm.
+            Quiet interfaces. Sharp logic.
           </span>
         ) : null}
       </div>

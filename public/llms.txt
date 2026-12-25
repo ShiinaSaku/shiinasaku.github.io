@@ -4,9 +4,15 @@ Independent full-stack engineer (EN/JA). Builds fast, calm web products with Ast
 
 ## Pages
 
-- [Home](https://shiina.xyz/): Portfolio, about, and current focus.
+- [Home](https://shiina.xyz/): Portfolio, selected work, about, and current focus.
 - [Writing](https://shiina.xyz/blog/): Essays on engineering, architecture, and design.
 - [Friends](https://shiina.xyz/friends/): People across the independent web.
+
+## Selected work
+
+- [Yozora](https://yozora.moe): Anime discovery, broadcast radar, and theme song player.
+- [Hayate](https://hayate.shiina.xyz): Encrypted LAN file transfer in Rust.
+- [GitHub Card](https://card.shiina.xyz): Live SVG GitHub profile cards.
 
 ## Facts
 

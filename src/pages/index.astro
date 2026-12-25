@@ -3,23 +3,16 @@ import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
 import avatar from "../assets/avatar.png";
+import { projects } from "../data/projects";
+import { site, socials, tools } from "../data/site";
 
-const posts = (await getCollection("blog", ({ data }) => !data.draft))
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
 
 const recentPosts = posts.slice(0, 4);
-
-const tools = [
-    { icon: "i-simple-icons-astro", name: "Astro" },
-    { icon: "i-simple-icons-svelte", name: "Svelte" },
-    { icon: "i-simple-icons-vuedotjs", name: "Vue" },
-    { icon: "i-simple-icons-typescript", name: "TypeScript" },
-    { icon: "i-simple-icons-rust", name: "Rust" },
-    { icon: "i-simple-icons-go", name: "Go" },
-    { icon: "i-simple-icons-nodedotjs", name: "Node.js" },
-    { icon: "i-simple-icons-tailwindcss", name: "Tailwind CSS" },
-    { icon: "i-simple-icons-bun", name: "Bun" },
-];
+const featured = projects.filter((project) => project.featured);
+const moreProjects = projects.filter((project) => !project.featured);
 
 function formatDate(date: Date): string {
     return date.toLocaleDateString("en-US", {
@@ -31,10 +24,10 @@ function formatDate(date: Date): string {
 ---
 
 <BaseLayout
-    title="Saku Shiina (椎名 朔) — Full-Stack Engineer"
-    description="Saku Shiina (椎名 朔 / さくしいな) is a full-stack engineer building calm, fast web products with Astro, TypeScript, Rust, and Go. フルスタックエンジニア椎名朔のポートフォリオ・技術ブログ。"
+    title={`${site.name} (${site.nameJa}) — ${site.role}`}
+    description={site.description}
     activePath="/"
-    keywords="Saku Shiina, 椎名 朔, 椎名朔, さくしいな, Shiina Saku, full-stack engineer, フルスタックエンジニア, Astro developer, Rust, TypeScript"
+    keywords={site.keywords}
 >
     <script
         is:inline
@@ -42,66 +35,151 @@ function formatDate(date: Date): string {
         set:html={`{"@context":"https://schema.org","@type":"ProfilePage","@id":"https://shiina.xyz/#profilepage","url":"https://shiina.xyz/","name":"Saku Shiina — Full-Stack Engineer","inLanguage":["en","ja"],"mainEntity":{"@id":"https://shiina.xyz/#person"}}`}
     />
 
-    <section class="pt-16 pb-16 sm:pt-24 sm:pb-20">
+    <section class="relative overflow-hidden pt-14 pb-16 sm:pt-20 sm:pb-24">
         <div class="container-page">
-            <div class="fade-in flex flex-col-reverse items-start gap-10 sm:flex-row sm:items-center sm:justify-between">
-                <div class="max-w-2xl">
-                    <p class="kicker">Full-Stack Engineer</p>
-                    <h1 class="title-hero mt-7">
-                        <span class="word-rise" style="animation-delay: 0ms">Software</span>
-                        {" "}
-                        <span class="word-rise" style="animation-delay: 90ms">should</span>
-                        {" "}
-                        <span class="word-rise" style="animation-delay: 180ms">feel</span>
-                        {" "}
-                        <span class="word-rise text-accent-600 dark:text-accent-400" style="animation-delay: 270ms">calm.</span>
+            <div class="fade-in grid items-end gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+                <div>
+                    <p class="kicker">{site.role}</p>
+                    <p class="jp-accent mt-2" lang="ja">{site.roleJa}</p>
+                    <p class="mt-6 font-jp text-sm tracking-[0.28em] text-accent-700 dark:text-accent-400" lang="ja">
+                        {site.nameJa}
+                    </p>
+                    <h1 class="title-hero mt-3">
+                        Quiet interfaces.<br />
+                        <span class="text-accent-600 dark:text-accent-400">Sharp logic.</span>
                     </h1>
                     <p class="body-copy mt-7 max-w-xl text-lg">
-                        I build fast, considered web products. I care about the
-                        details most people never notice, because those are the
-                        ones that make software feel right.
+                        I build fast, considered web products. I care about the details most people
+                        never notice, because those are the ones that make software feel right.
                     </p>
-                    <p class="mt-4 max-w-xl font-jp text-[1.02rem] leading-[1.8] text-stone-500 dark:text-stone-400" lang="ja">
-                        フルスタックエンジニア。Astro・TypeScript・Rust・Go
+                    <p class="mt-4 max-w-xl font-jp text-[1.02rem] leading-[1.85] text-stone-500 dark:text-stone-400" lang="ja">
+                        {site.taglineJa} フルスタックエンジニア。Astro・TypeScript・Rust・Go
                         を使い、速くて静かなWebプロダクトを作っています。
                     </p>
-                    <div class="mt-9 flex flex-wrap items-center gap-4">
-                        <a href="/blog/" class="btn-primary">
-                            Read the writing
-                            <span class="i-lucide-arrow-right size-4" aria-hidden="true"></span>
+                    <div class="mt-9 flex flex-wrap items-center gap-3">
+                        <a href="#work" class="btn-primary">
+                            See the work
+                            <span class="i-lucide-arrow-down size-4" aria-hidden="true"></span>
                         </a>
-                        <a href="mailto:sakushiina@proton.me" class="btn-secondary">
+                        <a href="/blog/" class="btn-secondary">Read the writing</a>
+                        <a href={`mailto:${site.email}`} class="btn-secondary">
                             <span class="i-lucide-mail size-4" aria-hidden="true"></span>
                             Email
                         </a>
                     </div>
+                    <ul class="mt-8 flex flex-wrap items-center gap-4" aria-label="Social links">
+                        {socials.map((link) => (
+                            <li>
+                                <a
+                                    href={link.href}
+                                    class="inline-flex items-center gap-2 text-sm font-bold text-stone-500 transition-colors hover:text-accent-700 dark:text-stone-400 dark:hover:text-accent-400"
+                                    {...(link.href.startsWith("http") ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+                                >
+                                    <span class={`${link.icon} size-4`} aria-hidden="true"></span>
+                                    {link.label}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
 
-                <div class="relative flex shrink-0 sm:mr-4">
-                    <div
-                        class="absolute -inset-4 rounded-xl bg-accent-500/15 blur-2xl"
-                        aria-hidden="true"
-                    >
-                    </div>
-                    <Image
-                        src={avatar}
-                        alt="Saku Shiina"
-                        widths={[96, 176, 352]}
-                        sizes="(max-width: 640px) 96px, 176px"
-                        quality={90}
-                        class="squish relative size-24 rounded-full object-cover shadow-lg ring-3 ring-accent-500/40 sm:size-44 sm:ring-4 dark:ring-accent-500/50"
-                        loading="eager"
-                        decoding="async"
-                    />
+                <div class="relative mx-auto w-full max-w-sm lg:mx-0 lg:justify-self-end">
+                    <div class="absolute -inset-6 rounded-[2rem] bg-accent-500/12 blur-2xl" aria-hidden="true"></div>
+                    <figure class="card-surface relative overflow-hidden rounded-[1.75rem] p-3">
+                        <Image
+                            src={avatar}
+                            alt="Portrait of Saku Shiina"
+                            widths={[320, 480, 640]}
+                            sizes="(max-width: 1024px) 80vw, 360px"
+                            quality={90}
+                            class="aspect-square w-full rounded-[1.35rem] object-cover"
+                            loading="eager"
+                            decoding="async"
+                        />
+                        <figcaption class="flex items-center justify-between px-2 py-3">
+                            <span class="font-display text-sm font-bold">{site.name}</span>
+                            <span class="jp-accent" lang="ja">{site.nameKana}</span>
+                        </figcaption>
+                    </figure>
                     <span
-                        class="group absolute -bottom-1 -right-1 flex size-7 rotate-6 items-center justify-center rounded-lg bg-accent-500 shadow-md transition-transform duration-300 hover:rotate-12 hover:scale-110 sm:-bottom-2 sm:-right-2 sm:size-9"
+                        class="absolute -bottom-3 -left-3 flex size-11 rotate-[-8deg] items-center justify-center rounded-2xl bg-accent-600 text-paper shadow-lg"
                         title="にゃ〜"
                         aria-hidden="true"
                     >
-                        <span class="i-lucide-cat size-3.5 text-white sm:size-4.5"></span>
+                        <span class="i-lucide-cat size-5"></span>
                     </span>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <section id="work" class="border-t hairline py-16 sm:py-20">
+        <div class="container-page">
+            <div class="reveal flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="kicker">Work</p>
+                    <h2 class="title-display mt-3">Things I actually ship.</h2>
+                    <p class="jp-accent mt-2" lang="ja">公開している制作。</p>
+                </div>
+                <a
+                    href={site.github}
+                    class="link-wave inline-flex items-center gap-1.5 text-sm font-bold text-stone-500 hover:text-accent-700 dark:text-stone-400 dark:hover:text-accent-400"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                >
+                    GitHub
+                    <span class="i-lucide-arrow-up-right size-4" aria-hidden="true"></span>
+                </a>
+            </div>
+
+            <div class="stagger mt-10 grid gap-4 md:grid-cols-3">
+                {featured.map((project) => (
+                    <article class="card-surface group flex h-full flex-col rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1">
+                        <p class="kicker">{project.tags[0]}</p>
+                        <h3 class="title-card mt-4 text-2xl">
+                            {project.name}
+                            {project.nameJa && (
+                                <span class="jp-accent ml-2" lang="ja">{project.nameJa}</span>
+                            )}
+                        </h3>
+                        <p class="body-copy mt-3 flex-1 text-[0.98rem]">{project.summary}</p>
+                        <div class="mt-6 flex flex-wrap gap-2">
+                            {project.tags.map((tag) => (
+                                <span class="rounded-full bg-accent-500/10 px-2.5 py-1 text-[11px] font-bold text-accent-700 dark:text-accent-300">
+                                    {tag}
+                                </span>
+                            ))}
+                        </div>
+                        <div class="mt-6 flex items-center gap-4 text-sm font-bold">
+                            <a href={project.href} class="text-accent-700 hover:underline dark:text-accent-400" target="_blank" rel="noreferrer noopener">
+                                Visit
+                            </a>
+                            <a href={project.repo} class="text-stone-500 hover:text-ink dark:text-stone-400 dark:hover:text-paper" target="_blank" rel="noreferrer noopener">
+                                Source
+                            </a>
+                        </div>
+                    </article>
+                ))}
+            </div>
+
+            <ul class="reveal mt-6 divide-y divide-stone-300/70 overflow-hidden rounded-3xl border hairline dark:divide-white/10">
+                {moreProjects.map((project) => (
+                    <li>
+                        <a
+                            href={project.href}
+                            class="flex flex-col gap-2 px-5 py-5 transition-colors hover:bg-white/40 sm:flex-row sm:items-center sm:justify-between dark:hover:bg-white/4"
+                            target="_blank"
+                            rel="noreferrer noopener"
+                        >
+                            <span>
+                                <span class="font-display text-lg font-bold">{project.name}</span>
+                                <span class="mt-1 block text-sm text-stone-500 dark:text-stone-400">{project.summary}</span>
+                            </span>
+                            <span class="i-lucide-arrow-up-right size-4 shrink-0 text-stone-400" aria-hidden="true"></span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
         </div>
     </section>
 
@@ -109,12 +187,13 @@ function formatDate(date: Date): string {
         <div class="container-page">
             <div class="reveal flex items-end justify-between gap-6">
                 <div>
-                    <h2 class="title-display">Writing</h2>
-                    <p class="jp-accent mt-1.5" lang="ja">設計と実装の記録。</p>
+                    <p class="kicker">Writing</p>
+                    <h2 class="title-display mt-3">Notes from the workshop.</h2>
+                    <p class="jp-accent mt-2" lang="ja">設計と実装の記録。</p>
                 </div>
                 <a
                     href="/blog/"
-                    class="link-wave inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-stone-500 transition-colors hover:text-accent-600 dark:text-stone-400 dark:hover:text-accent-400"
+                    class="link-wave inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-stone-500 hover:text-accent-700 dark:text-stone-400 dark:hover:text-accent-400"
                 >
                     All essays
                     <span class="i-lucide-arrow-right size-4" aria-hidden="true"></span>
@@ -122,68 +201,59 @@ function formatDate(date: Date): string {
             </div>
 
             <div class="stagger mt-10 flex flex-col">
-                {
-                    recentPosts.map((post) => (
-                        <a
-                            href={`/blog/${post.id}/`}
-                            class="group flex items-baseline gap-6 border-b hairline py-5 transition-colors first:border-t"
-                        >
-                            <time
-                                datetime={post.data.date.toISOString()}
-                                class="w-24 shrink-0 text-xs font-medium text-stone-400 dark:text-stone-600"
-                            >
-                                {formatDate(post.data.date)}
-                            </time>
-                            <span class="min-w-0 flex-1">
-                                <span class="title-card block transition-colors group-hover:text-accent-600 dark:group-hover:text-accent-400">
-                                    {post.data.title}
-                                </span>
-                                <span class="mt-1.5 block truncate text-sm text-stone-500 dark:text-stone-500">
-                                    {post.data.description}
-                                </span>
+                {recentPosts.map((post) => (
+                    <a
+                        href={`/blog/${post.id}/`}
+                        class="group flex items-baseline gap-6 border-b hairline py-5 transition-colors first:border-t"
+                    >
+                        <time datetime={post.data.date.toISOString()} class="w-24 shrink-0 text-xs font-medium text-stone-400">
+                            {formatDate(post.data.date)}
+                        </time>
+                        <span class="min-w-0 flex-1">
+                            <span class="title-card block transition-colors group-hover:text-accent-700 dark:group-hover:text-accent-400">
+                                {post.data.title}
                             </span>
-                            <span
-                                class="i-lucide-arrow-up-right size-4 shrink-0 self-center text-stone-300 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-600 dark:text-stone-700 dark:group-hover:text-accent-400"
-                                aria-hidden="true"
-                            />
-                        </a>
-                    ))
-                }
+                            <span class="mt-1.5 block truncate text-sm text-stone-500">{post.data.description}</span>
+                        </span>
+                        <span
+                            class="i-lucide-arrow-up-right size-4 shrink-0 self-center text-stone-300 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-600 dark:text-stone-700"
+                            aria-hidden="true"
+                        />
+                    </a>
+                ))}
             </div>
         </div>
     </section>
 
     <section class="border-t hairline py-16 sm:py-20">
         <div class="container-page">
-            <div class="reveal grid gap-10 md:grid-cols-[1fr_1.6fr]">
+            <div class="reveal grid gap-10 md:grid-cols-[0.9fr_1.4fr]">
                 <div>
-                    <h2 class="title-display">About</h2>
-                    <p class="jp-accent mt-1.5" lang="ja">私について。</p>
+                    <p class="kicker">About</p>
+                    <h2 class="title-display mt-3">Between design and systems.</h2>
+                    <p class="jp-accent mt-2" lang="ja">私について。</p>
                 </div>
                 <div class="max-w-xl space-y-5">
                     <p class="body-copy">
-                        I work across the stack — from interface craft in Vue
-                        and TypeScript to systems in Rust and Go — but the
-                        through-line is the same: reduce noise, keep intent,
-                        ship things that hold up.
+                        I work across the stack — from interface craft in Vue and TypeScript to
+                        systems in Rust and Go — but the through-line is the same: reduce noise,
+                        keep intent, ship things that hold up.
+                    </p>
+                    <p class="body-copy" lang="ja">
+                        設計と実装のあいだを行き来している。フロントエンドに宿る気配から、システムレイヤーに流れる静かな構造まで——境界をまたぐたび、体験は少しずつ締まっていく。
                     </p>
                     <p class="body-copy">
-                        Off the clock I write about engineering here, tend to a
-                        slowly growing list of{" "}<a
-                            href="/friends/"
-                            class="link-wave font-bold text-accent-600 dark:text-accent-400"
-                            >friends across the web</a
-                        >, and collect watches I can't afford.
+                        Off the clock I write about engineering here, tend to a slowly growing list of
+                        <a href="/friends/" class="link-wave font-bold text-accent-700 dark:text-accent-400">friends across the web</a>,
+                        and collect watches I can't afford.
                     </p>
                     <ul class="flex flex-wrap items-center gap-4 pt-3" aria-label="Tools I use">
-                        {
-                            tools.map((tool) => (
-                                <li class="flex items-center gap-1.5 text-stone-400 dark:text-stone-600" title={tool.name}>
-                                    <span class={`${tool.icon} size-5`} aria-hidden="true" />
-                                    <span class="sr-only">{tool.name}</span>
-                                </li>
-                            ))
-                        }
+                        {tools.map((tool) => (
+                            <li class="flex items-center gap-1.5 text-stone-400 dark:text-stone-500" title={tool.name}>
+                                <span class={`${tool.icon} size-5`} aria-hidden="true" />
+                                <span class="sr-only">{tool.name}</span>
+                            </li>
+                        ))}
                     </ul>
                 </div>
             </div>

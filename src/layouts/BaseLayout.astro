@@ -38,29 +38,16 @@ const {
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta
-            name="theme-color"
-            content="#faf9f5"
-            media="(prefers-color-scheme: light)"
-        />
-        <meta
-            name="theme-color"
-            content="#14120f"
-            media="(prefers-color-scheme: dark)"
-        />
-        <Font
-            cssVariable="--font-ciruela"
-            preload={[{ weight: 400 }, { weight: 700 }]}
-        />
+        <meta name="theme-color" content="#f3eadc" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#100e0c" media="(prefers-color-scheme: dark)" />
+        <Font cssVariable="--font-ciruela" preload={[{ weight: 400 }, { weight: 700 }]} />
         <Font cssVariable="--font-zen-maru-gothic" />
         <script is:inline>
             const getThemePreference = () => {
                 if (typeof localStorage !== "undefined" && localStorage.getItem("theme")) {
                     return localStorage.getItem("theme");
                 }
-                return window.matchMedia("(prefers-color-scheme: dark)").matches
-                    ? "dark"
-                    : "light";
+                return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
             };
             const applyTheme = () => {
                 const isDark = getThemePreference() === "dark";
@@ -77,13 +64,7 @@ const {
             }
         </script>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link
-            rel="icon"
-            href="/favicon-96x96.png"
-            sizes="96x96"
-            type="image/png"
-        />
-        <link rel="shortcut icon" href="/favicon-96x96.png" type="image/png" />
+        <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
         <SeoHead
@@ -99,14 +80,8 @@ const {
         />
         <ClientRouter />
     </head>
-    <body
-        id="top"
-        class="min-h-screen bg-[#faf9f5] text-stone-900 transition-colors duration-200 dark:bg-[#14120f] dark:text-stone-100"
-    >
-        <a
-            href="#main"
-            class="btn-primary sr-only fixed top-4 left-4 z-50 focus:not-sr-only focus:z-50"
-        >
+    <body id="top" class="paper-grain min-h-screen text-ink transition-colors duration-200 dark:text-paper">
+        <a href="#main" class="btn-primary sr-only fixed top-4 left-4 z-50 focus:not-sr-only focus:z-50">
             Skip to content
         </a>
         <SiteHeader activePath={activePath} />
