@@ -26,7 +26,7 @@
 
 <button
   type="button"
-  class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-stone-600 dark:text-stone-300"
+  class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-stone-700 dark:text-stone-200"
   aria-expanded={open}
   aria-controls="mobile-nav"
   aria-label={open ? "Close menu" : "Open menu"}

@@ -63,11 +63,11 @@ function formatDate(date: Date): string {
                         </a>
                     </div>
                     <ul class="mt-8 flex flex-wrap items-center gap-4" aria-label="Social links">
-                        {socials.map((link) => (
+                        {socials.filter((link) => link.label !== "Email").map((link) => (
                             <li>
                                 <a
                                     href={link.href}
-                                    class="inline-flex items-center gap-2 text-sm font-bold text-stone-500 transition-colors hover:text-accent-700 dark:text-stone-400 dark:hover:text-accent-400"
+                                    class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-stone-600 transition-colors hover:text-accent-700 dark:text-stone-300 dark:hover:text-accent-400"
                                     {...(link.href.startsWith("http") ? { target: "_blank", rel: "noreferrer noopener" } : {})}
                                 >
                                     <span class={`${link.icon} size-4`} aria-hidden="true"></span>
@@ -146,10 +146,10 @@ function formatDate(date: Date): string {
                             ))}
                         </div>
                         <div class="mt-6 flex items-center gap-4 text-sm font-bold">
-                            <a href={project.href} class="text-accent-700 hover:underline dark:text-accent-400" target="_blank" rel="noreferrer noopener">
+                            <a href={project.href} class="inline-flex min-h-11 items-center text-accent-700 hover:underline dark:text-accent-400" target="_blank" rel="noreferrer noopener">
                                 Visit
                             </a>
-                            <a href={project.repo} class="text-stone-500 hover:text-ink dark:text-stone-400 dark:hover:text-paper" target="_blank" rel="noreferrer noopener">
+                            <a href={project.repo} class="inline-flex min-h-11 items-center text-stone-600 hover:text-ink dark:text-stone-300 dark:hover:text-paper" target="_blank" rel="noreferrer noopener">
                                 Source
                             </a>
                         </div>
@@ -238,7 +238,7 @@ function formatDate(date: Date): string {
                         設計と実装のあいだを行き来している。フロントエンドに宿る気配から、システムレイヤーに流れる静かな構造まで——境界をまたぐたび、体験は少しずつ締まっていく。
                     </p>
                     <p class="body-copy">
-                        Off the clock I write about engineering here, tend to a slowly growing list of
+                        Off the clock I write about engineering here, tend to a slowly growing list of{" "}
                         <a href="/friends/" class="link-wave font-bold text-accent-700 dark:text-accent-400">friends across the web</a>,
                         and collect watches I can't afford.
                     </p>

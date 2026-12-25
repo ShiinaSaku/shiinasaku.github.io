@@ -30,7 +30,7 @@
 @theme inline {
   --font-sans:
     var(--font-ciruela), var(--font-zen-maru-gothic), ui-sans-serif, system-ui, sans-serif;
-  --font-jp: var(--font-zen-maru-gothic), var(--font-ciruela), ui-sans-serif, sans-serif;
+  --font-jp: var(--font-ciruela), var(--font-zen-maru-gothic), ui-sans-serif, sans-serif;
   --font-display:
     var(--font-ciruela), var(--font-zen-maru-gothic), ui-sans-serif, system-ui, sans-serif;
 }
@@ -63,7 +63,7 @@
   @apply text-[11px] font-bold uppercase tracking-[0.28em] text-accent-600 dark:text-accent-400;
 }
 @utility jp-accent {
-  @apply font-jp text-sm font-medium tracking-[0.08em] text-stone-500 dark:text-stone-400;
+  @apply font-jp text-sm font-medium tracking-[0.08em] text-stone-600 dark:text-stone-400;
 }
 @utility title-hero {
   @apply font-display text-[clamp(2.6rem,8vw,5.4rem)] leading-[0.98] tracking-[-0.03em] font-extrabold text-ink dark:text-paper text-balance;
@@ -75,7 +75,12 @@
   @apply font-display text-lg leading-snug font-bold text-ink dark:text-paper text-balance;
 }
 @utility body-copy {
-  @apply text-[1.05rem] leading-[1.8] text-stone-600 dark:text-stone-400 text-pretty;
+  @apply text-[1.05rem] leading-[1.8] text-stone-700 dark:text-stone-300 text-pretty;
+}
+
+#work,
+#main {
+  scroll-margin-top: 5.5rem;
 }
 @utility hairline {
   @apply border-stone-300/70 dark:border-white/10;

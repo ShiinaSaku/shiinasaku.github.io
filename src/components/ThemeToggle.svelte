@@ -1,11 +1,6 @@
 <script lang="ts">
   let isDark = $state(false);
 
-  function syncTheme() {
-    if (typeof document === "undefined") return;
-    isDark = document.documentElement.classList.contains("dark");
-  }
-
   function handleToggle() {
     const nextDark = !document.documentElement.classList.contains("dark");
     const nextTheme = nextDark ? "dark" : "light";
@@ -27,27 +22,30 @@
     }
   }
 
-  $effect(() => {
+  function attachTheme() {
+    const syncTheme = () => {
+      isDark = document.documentElement.classList.contains("dark");
+    };
     syncTheme();
 
-    const observer = new MutationObserver(() => syncTheme());
+    const observer = new MutationObserver(syncTheme);
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class"],
     });
-
     document.addEventListener("astro:after-swap", syncTheme);
 
     return () => {
       observer.disconnect();
       document.removeEventListener("astro:after-swap", syncTheme);
     };
-  });
+  }
 </script>
 
 <button
   type="button"
-  class="relative inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-stone-500 transition-colors hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
+  {@attach attachTheme}
+  class="relative inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-stone-600 transition-colors hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100"
   onclick={handleToggle}
   data-sound="pop"
   aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}

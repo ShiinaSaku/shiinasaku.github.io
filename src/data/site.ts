@@ -25,6 +25,7 @@ export const site = {
 export const sameAs = [site.github, site.x, site.orcid, site.yozora] as const;
 
 export const nav = [
+  { label: "Home", href: "/" },
   { label: "Work", href: "/#work" },
   { label: "Writing", href: "/blog/" },
   { label: "Friends", href: "/friends/" },
