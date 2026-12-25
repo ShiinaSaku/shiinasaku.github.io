@@ -5,6 +5,7 @@ import { getCollection, render } from "astro:content";
 import { getReadingTimeMinutes, getWordCount } from "../../lib/readingTime";
 import ShareButton from "../../components/ShareButton.svelte";
 import ScrollProgress from "../../components/ScrollProgress.svelte";
+import TableOfContents from "../../components/TableOfContents.svelte";
 import avatarImage from "../../assets/avatar.png";
 
 export const prerender = true;
@@ -13,17 +14,31 @@ export async function getStaticPaths() {
     const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
         (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
     );
-    return posts.map((post, index) => ({
-        params: { slug: post.id },
-        props: {
-            post,
-            olderPost: index < posts.length - 1 ? posts[index + 1] : null,
-            newerPost: index > 0 ? posts[index - 1] : null,
-        },
-    }));
+    return posts.map((post, index) => {
+        const relatedPosts = posts
+            .filter((candidate) => candidate.id !== post.id)
+            .map((candidate) => ({
+                post: candidate,
+                score: candidate.data.tags.filter((tag) => post.data.tags.includes(tag)).length,
+            }))
+            .filter((candidate) => candidate.score > 0)
+            .sort((a, b) => b.score - a.score || b.post.data.date.valueOf() - a.post.data.date.valueOf())
+            .slice(0, 3)
+            .map((candidate) => candidate.post);
+
+        return {
+            params: { slug: post.id },
+            props: {
+                post,
+                olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+                newerPost: index > 0 ? posts[index - 1] : null,
+                relatedPosts,
+            },
+        };
+    });
 }
 
-const { post, olderPost, newerPost } = Astro.props;
+const { post, olderPost, newerPost, relatedPosts } = Astro.props;
 const slug = Astro.params.slug;
 
 if (!post || post.data.draft) {
@@ -31,7 +46,9 @@ if (!post || post.data.draft) {
 }
 
 const { Content, headings } = await render(post);
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const tocHeadings = headings
+    .filter((heading) => heading.depth === 2 || heading.depth === 3)
+    .map((heading) => ({ slug: heading.slug, text: heading.text, depth: heading.depth }));
 const body = post.body ?? "";
 const readMinutes = getReadingTimeMinutes(body);
 const wordCount = getWordCount(body);
@@ -49,224 +66,148 @@ const wordCount = getWordCount(body);
 >
     <ScrollProgress client:load />
 
-    {
-        tocHeadings.length > 1 && (
-            <aside
-                class="fixed top-36 right-6 z-40 hidden w-52 xl:block"
-                aria-label="Table of contents"
-            >
-                <p class="mb-3 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-stone-400 dark:text-stone-600">
-                    On this page
-                </p>
-                <nav class="flex flex-col gap-1 border-l hairline">
-                    {tocHeadings.map((h) => (
-                        <a
-                            href={`#${h.slug}`}
-                            data-toc-link={h.slug}
-                            class:list={[
-                                "-ml-px border-l-2 border-transparent py-1 pr-2 text-xs leading-snug text-stone-500 transition-colors duration-150 hover:text-stone-900 dark:text-stone-500 dark:hover:text-stone-100",
-                                h.depth === 3 ? "pl-7" : "pl-4",
-                            ]}
-                        >
-                            {h.text}
-                        </a>
-                    ))}
-                </nav>
-            </aside>
-        )
-    }
-
-    <article class="pt-20 sm:pt-28">
-        <div class="container-narrow">
-            <!-- Breadcrumb -->
-            <nav
-                aria-label="Breadcrumb"
-                class="flex items-center gap-1.5 font-mono text-xs text-stone-400 dark:text-stone-600"
-            >
-                <a
-                    href="/blog/"
-                    class="transition-colors hover:text-accent-600 dark:hover:text-accent-400"
-                    >Writing</a
-                >
-                <span class="i-lucide-arrow-right size-3 shrink-0 opacity-50" aria-hidden="true"></span>
-                <span class="truncate text-stone-600 dark:text-stone-400"
-                    >{post.data.title}</span
-                >
-            </nav>
-
-            <!-- Header -->
-            <header class="mt-8 space-y-6 fade-in">
-                <h1
-                    class="font-display text-4xl sm:text-5xl font-medium leading-[1.08] tracking-[-0.02em] text-stone-900 dark:text-stone-100 text-balance"
-                >
-                    {post.data.title}
-                </h1>
-                <p
-                    class="text-lg leading-relaxed text-stone-600 dark:text-stone-400 text-pretty"
-                >
-                    {post.data.description}
-                </p>
-
-                <!-- Metadata + share -->
-                <div
-                    class="flex flex-wrap items-center justify-between gap-4 border-y hairline py-4"
-                >
-                    <div
-                        class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-stone-500 dark:text-stone-500"
-                    >
-                        <time datetime={post.data.date.toISOString()}>
-                            {
-                                post.data.date.toLocaleDateString("en-US", {
-                                    month: "long",
-                                    day: "numeric",
-                                    year: "numeric",
-                                })
-                            }
-                        </time>
-                        <span>
-                            {readMinutes} min read
-                        </span>
-                        <span>
-                            {wordCount.toLocaleString()} words
-                        </span>
-                    </div>
-                    <ShareButton
-                        client:load
-                        body={body}
-                        slug={slug}
-                        title={post.data.title}
-                        description={post.data.description}
-                        tags={post.data.tags}
-                    />
-                </div>
-            </header>
-
-            <!-- Content -->
-            <div class="prose-brand mt-10">
-                <Content />
-            </div>
-
-            <!-- Author card -->
-            <div class="mt-16 rounded-xl border hairline p-6 sm:p-8">
-                <div
-                    class="flex flex-col items-start gap-5 sm:flex-row sm:items-center"
-                >
-                    <Picture
-                        src={avatarImage}
-                        alt="Saku Shiina"
-                        widths={[96, 128]}
-                        quality={90}
-                        sizes="96px"
-                        class="size-14 shrink-0 overflow-hidden rounded-full ring-2 ring-accent-500/40"
-                    />
-                    <div class="flex-1">
-                        <p
-                            class="font-display text-lg font-medium text-stone-900 dark:text-stone-100"
-                        >
-                            Saku Shiina
-                            <span class="jp-accent ml-1.5" lang="ja">椎名 朔</span>
-                        </p>
-                        <p
-                            class="mt-1 text-sm text-stone-600 dark:text-stone-400"
-                        >
-                            Independent web engineer. Writes about
-                            architecture, performance, and interface craft.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Prev / Next nav -->
-            {
-                (olderPost || newerPost) && (
+    <article class="pt-14 sm:pt-20">
+        <div class="container-page">
+            <div class:list={["grid gap-10", tocHeadings.length > 1 && "lg:grid-cols-[minmax(0,1fr)_16.5rem] lg:gap-14"]}>
+                <div class="min-w-0">
                     <nav
-                        class="mt-12 grid gap-4 sm:grid-cols-2"
-                        aria-label="Post navigation"
+                        aria-label="Breadcrumb"
+                        class="flex items-center gap-1.5 text-xs text-stone-400"
                     >
-                        {olderPost ? (
-                            <a
-                                href={`/blog/${olderPost.id}/`}
-                                class="group flex flex-col items-start gap-1.5 rounded-xl border hairline p-5 transition-colors hover:border-accent-400/50 dark:hover:border-accent-400/40"
-                            >
-                                <span class="kicker flex items-center gap-1.5">
-                                    <span
-                                        class="i-lucide-arrow-left size-3"
-                                        aria-hidden="true"
-                                    />
-                                    Previous
-                                </span>
-                                <p class="font-display text-base font-medium leading-snug text-stone-900 dark:text-stone-100 transition-colors group-hover:text-accent-600 dark:group-hover:text-accent-400">
-                                    {olderPost.data.title}
-                                </p>
-                            </a>
-                        ) : (
-                            <div class="hidden sm:block" />
-                        )}
-                        {newerPost ? (
-                            <a
-                                href={`/blog/${newerPost.id}/`}
-                                class="group flex flex-col items-start gap-1.5 rounded-xl border hairline p-5 transition-colors hover:border-accent-400/50 sm:items-end dark:hover:border-accent-400/40"
-                            >
-                                <span class="kicker flex items-center gap-1.5">
-                                    Next
-                                    <span
-                                        class="i-lucide-arrow-right size-3"
-                                        aria-hidden="true"
-                                    />
-                                </span>
-                                <p class="text-right font-display text-base font-medium leading-snug text-stone-900 dark:text-stone-100 transition-colors group-hover:text-accent-600 dark:group-hover:text-accent-400">
-                                    {newerPost.data.title}
-                                </p>
-                            </a>
-                        ) : (
-                            <div class="hidden sm:block" />
-                        )}
+                        <a href="/" class="transition-colors hover:text-accent-700 dark:hover:text-accent-400">Home</a>
+                        <span class="i-lucide-arrow-right size-3 shrink-0 opacity-50" aria-hidden="true"></span>
+                        <a href="/blog/" class="transition-colors hover:text-accent-700 dark:hover:text-accent-400">Blog</a>
+                        <span class="i-lucide-arrow-right size-3 shrink-0 opacity-50" aria-hidden="true"></span>
+                        <span class="truncate text-stone-600 dark:text-stone-400">{post.data.title}</span>
                     </nav>
-                )
-            }
+
+                    <header class="mt-8 space-y-6 fade-in">
+                        <h1 class="font-display text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl dark:text-paper text-balance">
+                            {post.data.title}
+                        </h1>
+                        <p class="text-lg leading-relaxed text-stone-600 dark:text-stone-400 text-pretty">
+                            {post.data.description}
+                        </p>
+
+                        <div class="flex flex-wrap items-center justify-between gap-4 border-y hairline py-4">
+                            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-stone-500">
+                                <time datetime={post.data.date.toISOString()}>
+                                    {post.data.date.toLocaleDateString("en-US", {
+                                        month: "long",
+                                        day: "numeric",
+                                        year: "numeric",
+                                    })}
+                                </time>
+                                <span>{readMinutes} min read</span>
+                                <span>{wordCount.toLocaleString()} words</span>
+                            </div>
+                            <ShareButton
+                                client:load
+                                body={body}
+                                slug={slug}
+                                title={post.data.title}
+                                description={post.data.description}
+                                tags={post.data.tags}
+                            />
+                        </div>
+                    </header>
+
+                    {tocHeadings.length > 1 && (
+                        <div class="lg:hidden">
+                            <TableOfContents client:load headings={tocHeadings} variant="mobile" />
+                        </div>
+                    )}
+
+                    <div class="prose-brand mt-10">
+                        <Content />
+                    </div>
+
+                    <div class="card-surface mt-16 rounded-3xl p-6 sm:p-8">
+                        <div class="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+                            <Picture
+                                src={avatarImage}
+                                alt="Saku Shiina"
+                                widths={[96, 128]}
+                                quality={90}
+                                sizes="96px"
+                                class="size-14 shrink-0 overflow-hidden rounded-full ring-2 ring-accent-500/40"
+                            />
+                            <div class="flex-1">
+                                <p class="font-display text-lg font-bold text-ink dark:text-paper">
+                                    Saku Shiina
+                                    <span class="jp-accent ml-1.5" lang="ja">椎名 朔</span>
+                                </p>
+                                <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
+                                    Independent web engineer. Writes about architecture, performance, and interface craft.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {relatedPosts.length > 0 && (
+                        <section class="mt-12" aria-labelledby="related-heading">
+                            <h2 id="related-heading" class="kicker">Related writing</h2>
+                            <ul class="mt-4 divide-y divide-stone-300/70 overflow-hidden rounded-2xl border hairline dark:divide-white/10">
+                                {relatedPosts.map((related) => (
+                                    <li>
+                                        <a href={`/blog/${related.id}/`} class="block px-5 py-4 transition-colors hover:bg-white/40 dark:hover:bg-white/4">
+                                            <span class="font-display text-base font-bold text-ink dark:text-paper">{related.data.title}</span>
+                                            <span class="mt-1 block text-sm text-stone-500">{related.data.description}</span>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
+                    {(olderPost || newerPost) && (
+                        <nav class="mt-12 grid gap-4 sm:grid-cols-2" aria-label="Post navigation">
+                            {olderPost ? (
+                                <a
+                                    href={`/blog/${olderPost.id}/`}
+                                    class="card-surface group flex flex-col items-start gap-1.5 rounded-2xl p-5 transition-colors hover:border-accent-400/50"
+                                >
+                                    <span class="kicker flex items-center gap-1.5">
+                                        <span class="i-lucide-arrow-left size-3" aria-hidden="true" />
+                                        Previous
+                                    </span>
+                                    <p class="font-display text-base font-bold leading-snug text-ink transition-colors group-hover:text-accent-700 dark:text-paper dark:group-hover:text-accent-400">
+                                        {olderPost.data.title}
+                                    </p>
+                                </a>
+                            ) : (
+                                <div class="hidden sm:block" />
+                            )}
+                            {newerPost ? (
+                                <a
+                                    href={`/blog/${newerPost.id}/`}
+                                    class="card-surface group flex flex-col items-start gap-1.5 rounded-2xl p-5 transition-colors hover:border-accent-400/50 sm:items-end"
+                                >
+                                    <span class="kicker flex items-center gap-1.5">
+                                        Next
+                                        <span class="i-lucide-arrow-right size-3" aria-hidden="true" />
+                                    </span>
+                                    <p class="text-right font-display text-base font-bold leading-snug text-ink transition-colors group-hover:text-accent-700 dark:text-paper dark:group-hover:text-accent-400">
+                                        {newerPost.data.title}
+                                    </p>
+                                </a>
+                            ) : (
+                                <div class="hidden sm:block" />
+                            )}
+                        </nav>
+                    )}
+                </div>
+
+                {tocHeadings.length > 1 && (
+                    <aside class="relative hidden lg:block" aria-label="Table of contents">
+                        <div class="sticky top-24">
+                            <TableOfContents client:load headings={tocHeadings} variant="sidebar" />
+                        </div>
+                    </aside>
+                )}
+            </div>
         </div>
     </article>
 
     <div class="h-20"></div>
-
-    <!-- TOC scroll-spy -->
-    <script>
-        let currentSpy: IntersectionObserver | null = null;
-
-        function setupTocSpy() {
-            if (currentSpy) {
-                currentSpy.disconnect();
-                currentSpy = null;
-            }
-
-            const tocLinks = document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]");
-            if (tocLinks.length === 0) return;
-
-            const ACTIVE = ["text-accent-600", "dark:text-accent-400", "border-accent-500", "dark:border-accent-400"];
-            const setActive = (slug: string) => {
-                tocLinks.forEach((link) => {
-                    const isActive = link.dataset.tocLink === slug;
-                    link.classList.toggle("border-transparent", !isActive);
-                    ACTIVE.forEach((c) => link.classList.toggle(c, isActive));
-                });
-            };
-
-            const headingEls = [...tocLinks]
-                .map((l) => document.getElementById(l.dataset.tocLink!))
-                .filter((el): el is HTMLElement => el !== null);
-
-            currentSpy = new IntersectionObserver(
-                (entries) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) setActive(entry.target.id);
-                    });
-                },
-                { rootMargin: "-20% 0px -70% 0px" },
-            );
-            headingEls.forEach((el) => currentSpy?.observe(el));
-        }
-
-        setupTocSpy();
-        document.addEventListener("astro:page-load", setupTocSpy);
-    </script>
 </BaseLayout>

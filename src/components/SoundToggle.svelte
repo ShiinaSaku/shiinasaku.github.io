@@ -8,14 +8,15 @@
     setSoundsEnabled(enabled);
   }
 
-  $effect(() => {
+  function attachSounds() {
     enabled = !["off", "false"].includes(localStorage.getItem("sounds") ?? "");
-  });
+  }
 </script>
 
 <button
   type="button"
-  class="relative inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-stone-500 transition-colors hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
+  {@attach attachSounds}
+  class="relative inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-stone-600 transition-colors hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100"
   onclick={toggle}
   aria-label={enabled ? "Mute UI sounds" : "Unmute UI sounds"}
   aria-pressed={enabled}

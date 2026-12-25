@@ -5,16 +5,17 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import FriendsGrid from "../../components/FriendsGrid.svelte";
 import { friends } from "../../lib/friends";
 import avatar from "../../assets/avatar.png";
+import { site } from "../../data/site";
 
 const avatarFiles = import.meta.glob<{ default: ImageMetadata }>("/src/assets/friends/*", {
     eager: true,
 });
 
-// Optimize each friend avatar at build time, pass ready-made srcs to the island.
 const friendAvatars = await Promise.all(
     friends.map(async (friend) => {
-        const meta = Object.entries(avatarFiles)
-            .find(([key]) => key.endsWith(`/${friend.avatarUrl}`))?.[1].default;
+        const meta = Object.entries(avatarFiles).find(([key]) =>
+            key.endsWith(`/${friend.avatarUrl}`),
+        )?.[1].default;
         if (!meta) return friend.avatarUrl;
         const optimized = await getImage({
             src: meta,
@@ -33,28 +34,23 @@ const friendAvatars = await Promise.all(
     description="People I'm glad to know — from code, art, and everywhere in between. A small thank-you to good friends."
     activePath="/friends/"
 >
-    <section class="pt-20 pb-16 sm:pt-28">
+    <section class="pt-16 pb-16 sm:pt-24">
         <div class="container-page">
             <div class="reveal max-w-2xl">
                 <p class="kicker">Friends</p>
-                <h1 class="title-display mt-5">
-                    Good people, glad to know them.
-                </h1>
+                <h1 class="title-display mt-4">Good people, glad to know them.</h1>
                 <p class="body-copy mt-5">
-                    Friends come from everywhere — code, art, games, late-night
-                    conversations. Writing code was never the entry requirement.
-                    This page is a small thank-you.
+                    Friends come from everywhere — code, art, games, late-night conversations.
+                    Writing code was never the entry requirement. This page is a small thank-you.
                 </p>
                 <p class="jp-accent mt-3" lang="ja">大切な人たちの記録。</p>
             </div>
 
-            <div class="mt-14">
+            <div class="mt-12">
                 <FriendsGrid {friends} avatars={friendAvatars} client:load />
             </div>
 
-            <div
-                class="reveal mt-14 flex items-center justify-between gap-6 rounded-xl border hairline bg-accent-500/3 p-6 sm:ml-auto sm:max-w-md dark:bg-accent-500/5"
-            >
+            <div class="reveal card-surface mt-14 flex items-center justify-between gap-6 rounded-3xl p-6 sm:ml-auto sm:max-w-md">
                 <div class="flex items-center gap-4">
                     <Image
                         src={avatar}
@@ -62,27 +58,17 @@ const friendAvatars = await Promise.all(
                         width={96}
                         height={96}
                         quality={90}
-                        class="size-12 shrink-0 rounded-full object-cover ring-2 ring-accent-500/50"
+                        class="size-12 shrink-0 rounded-full object-cover ring-2 ring-accent-500/45"
                         loading="lazy"
                         decoding="async"
                     />
                     <div>
-                        <p
-                            class="font-display text-base font-bold text-stone-900 dark:text-stone-100"
-                        >
-                            Know each other?
-                        </p>
-                        <p class="text-xs text-stone-500 dark:text-stone-500">
-                            Say hi — I'd love to add you here.
-                        </p>
+                        <p class="font-display text-base font-bold text-ink dark:text-paper">Know each other?</p>
+                        <p class="text-xs text-stone-500">Say hi — I'd love to add you here.</p>
                     </div>
                 </div>
-                <a
-                    href="mailto:sakushiina@proton.me"
-                    class="btn-primary shrink-0 px-4! py-2! text-xs"
-                >
-                    <span class="i-lucide-mail size-3.5" aria-hidden="true"
-                    ></span>
+                <a href={`mailto:${site.email}`} class="btn-primary shrink-0 px-4! py-2! text-xs">
+                    <span class="i-lucide-mail size-3.5" aria-hidden="true"></span>
                     Email
                 </a>
             </div>

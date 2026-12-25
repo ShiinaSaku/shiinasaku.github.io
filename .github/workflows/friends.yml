@@ -5,7 +5,7 @@ name: Friends
 
 on:
   issues:
-    types: [ opened, labeled ]
+    types: [opened, labeled]
 
 permissions:
   contents: write
@@ -73,6 +73,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: withastro/action@v6
+        with:
+          package-manager: bun@latest
 
   deploy:
     needs: build

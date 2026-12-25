@@ -55,10 +55,9 @@
 
 <div class="scene">
   <div
-    class="card group"
+    class={["card group", { hovering }]}
     role="group"
     aria-label={`${friend.name} — ${friend.location}`}
-    class:hovering={hovering}
     style:--rx="{rx}deg"
     style:--ry="{ry}deg"
     style:--mx="{mx}%"
@@ -93,7 +92,7 @@
         <p class="font-display text-lg font-bold text-stone-900 dark:text-stone-100">
           {friend.name}
         </p>
-        <span class="flex items-center gap-1 text-xs font-medium text-stone-400 dark:text-stone-600">
+        <span class="flex items-center gap-1 text-xs font-medium text-stone-600 dark:text-stone-400">
           <span class="i-lucide-map-pin size-3" aria-hidden="true"></span>
           {friend.location}
         </span>
@@ -298,18 +297,24 @@
     flex-shrink: 0;
     align-items: center;
     gap: 8px;
-    align-self: center;
+    align-self: flex-start;
+  }
+
+  @media (min-width: 640px) {
+    .links {
+      align-self: center;
+    }
   }
 
   .link-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border-radius: 10px;
     border: 1px solid var(--color-stone-200, #e7e5e4);
-    color: var(--color-stone-400, #a8a29e);
+    color: var(--color-stone-600, #57534e);
     transition:
       transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1),
       border-color 200ms ease,
