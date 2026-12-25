@@ -6,18 +6,23 @@ export const site = {
   roleJa: "フルスタックエンジニア",
   url: "https://shiina.xyz",
   email: "sakushiina@proton.me",
-  github: "https://github.com/shiinasaku",
+  github: "https://github.com/ShiinaSaku",
   x: "https://x.com/saku_shiina",
   xHandle: "@saku_shiina",
+  orcid: "https://orcid.org/0009-0006-0290-6190",
+  yozora: "https://yozora.moe",
   locale: "en_US",
   localeAlt: "ja_JP",
-  tagline: "Software should feel calm.",
+  tagline: "Quiet interfaces. Sharp logic.",
   taglineJa: "静寂なUIに、鋭利なロジックを隠して。",
+  bio: "Saku Shiina is a full-stack engineer building calm, fast web products with Astro, TypeScript, Rust, and Go.",
   description:
-    "Saku Shiina (椎名 朔 / さくしいな) is a full-stack engineer building calm, fast web products with Astro, TypeScript, Rust, and Go. フルスタックエンジニア椎名朔のポートフォリオ・技術ブログ。",
+    "Saku Shiina (椎名 朔) is a full-stack engineer building calm, fast web products with Astro, TypeScript, Rust, and Go.",
   keywords:
     "Saku Shiina, 椎名 朔, 椎名朔, さくしいな, Shiina Saku, full-stack engineer, フルスタックエンジニア, Astro developer, Rust, TypeScript",
 } as const;
+
+export const sameAs = [site.github, site.x, site.orcid, site.yozora] as const;
 
 export const nav = [
   { label: "Work", href: "/#work" },

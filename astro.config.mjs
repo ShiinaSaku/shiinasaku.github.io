@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import { fileURLToPath } from "node:url";
+import path from "node:path";
 import { defineConfig, fontProviders } from "astro/config";
 import mdx from "@astrojs/mdx";
 
@@ -80,7 +81,26 @@ export default defineConfig({
 
   integrations: [
     mdx(),
-    sitemap(),
+    sitemap({
+      filter: (page) => !page.includes("/404"),
+      serialize(item) {
+        const url = new URL(item.url);
+        const slug = url.pathname.replace(/\/$/, "").split("/").pop() ?? "";
+        const blogDir = path.join(process.cwd(), "src/content/blog");
+        const candidates = [`${slug}.mdx`, `${slug}.md`];
+        for (const file of candidates) {
+          const full = path.join(blogDir, file);
+          if (!fs.existsSync(full)) continue;
+          const match = fs.readFileSync(full, "utf8").match(/^date:\s*(\d{4}-\d{2}-\d{2})/m);
+          if (match) {
+            item.lastmod = new Date(`${match[1]}T00:00:00.000Z`);
+            return item;
+          }
+        }
+        item.lastmod = new Date();
+        return item;
+      },
+    }),
     astroTakumi({
       options: {
         fonts: [
@@ -116,7 +136,7 @@ export default defineConfig({
             data: fs.readFileSync("public/avatar-512.png"),
           },
         ],
-        format: "webp",
+        format: "png",
         quality: 85,
       },
       render: renderOgImage,

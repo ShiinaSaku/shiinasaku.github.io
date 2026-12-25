@@ -29,22 +29,17 @@ function formatDate(date: Date): string {
     activePath="/"
     keywords={site.keywords}
 >
-    <script
-        is:inline
-        type="application/ld+json"
-        set:html={`{"@context":"https://schema.org","@type":"ProfilePage","@id":"https://shiina.xyz/#profilepage","url":"https://shiina.xyz/","name":"Saku Shiina — Full-Stack Engineer","inLanguage":["en","ja"],"mainEntity":{"@id":"https://shiina.xyz/#person"}}`}
-    />
-
     <section class="relative overflow-hidden pt-14 pb-16 sm:pt-20 sm:pb-24">
         <div class="container-page">
             <div class="fade-in grid items-end gap-12 lg:grid-cols-[1.15fr_0.85fr]">
                 <div>
                     <p class="kicker">{site.role}</p>
                     <p class="jp-accent mt-2" lang="ja">{site.roleJa}</p>
-                    <p class="mt-6 font-jp text-sm tracking-[0.28em] text-accent-700 dark:text-accent-400" lang="ja">
-                        {site.nameJa}
-                    </p>
-                    <h1 class="title-hero mt-3">
+                    <h1 class="title-hero mt-6">
+                        <span class="mb-4 block font-display text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-tight text-ink dark:text-paper">
+                            {site.name}
+                            <span class="jp-accent ml-2 align-middle" lang="ja">{site.nameJa}</span>
+                        </span>
                         Quiet interfaces.<br />
                         <span class="text-accent-600 dark:text-accent-400">Sharp logic.</span>
                     </h1>

@@ -13,7 +13,8 @@ export const projects: Project[] = [
   {
     name: "Yozora",
     nameJa: "夜空",
-    summary: "The modern anime discovery engine, broadcast radar, and theme song player.",
+    summary:
+      "Anime discovery engine with a live broadcast radar, seasonal catalog, creditless theme-song player, and personal watchlists. Built with Astro and Svelte on Cloudflare Workers.",
     href: "https://yozora.moe",
     repo: "https://github.com/ShiinaSaku/yozora",
     tags: ["Astro", "Svelte", "Cloudflare"],
@@ -22,7 +23,8 @@ export const projects: Project[] = [
   {
     name: "Hayate",
     nameJa: "疾風",
-    summary: "Encrypted, compressed LAN file transfer — one binary, no cloud, no accounts, no SSH.",
+    summary:
+      "Encrypted, compressed LAN file transfer in one binary — no cloud, no accounts, no SSH. QUIC transport, 4-word pairing phrases, and a local web dashboard.",
     href: "https://hayate.shiina.xyz",
     repo: "https://github.com/ShiinaSaku/Hayate",
     tags: ["Rust", "QUIC", "CLI"],
@@ -31,7 +33,7 @@ export const projects: Project[] = [
   {
     name: "GitHub Card",
     summary:
-      "Beautiful, blazing-fast GitHub profile cards. Live SVG cards for a README — stars, commits, languages.",
+      "Live SVG GitHub profile cards for READMEs. Stars, commits, and languages refresh automatically. Built with Bun and Elysia, served from card.shiina.xyz.",
     href: "https://card.shiina.xyz",
     repo: "https://github.com/ShiinaSaku/Github-Card",
     tags: ["Bun", "Elysia", "TypeScript"],
@@ -40,7 +42,8 @@ export const projects: Project[] = [
   {
     name: "kura",
     nameJa: "蔵",
-    summary: "A self-hosted fork of github-readme-stats built on a more stable web stack.",
+    summary:
+      "A self-hosted fork of github-readme-stats on a more stable web stack, serving profile stats from Cloudflare Workers.",
     href: "https://kura.typeflu.workers.dev",
     repo: "https://github.com/ShiinaSaku/kura",
     tags: ["TypeScript", "Workers"],
@@ -48,7 +51,7 @@ export const projects: Project[] = [
   {
     name: "fastcast",
     summary:
-      "Programmatically modify JavaScript and TypeScript source codes with a simplified, elegant, and familiar syntax.",
+      "A TypeScript library for programmatically modifying JavaScript and TypeScript source with a simplified, familiar syntax.",
     href: "https://github.com/ShiinaSaku/fastcast",
     repo: "https://github.com/ShiinaSaku/fastcast",
     tags: ["TypeScript"],
@@ -56,7 +59,7 @@ export const projects: Project[] = [
   {
     name: "kakehashi",
     nameJa: "架け橋",
-    summary: "A CORS proxy for the nightly.link build on Cloudflare Workers and Hono.",
+    summary: "A CORS proxy for nightly.link builds, running on Cloudflare Workers and Hono.",
     href: "https://kakehashi.typeflu.workers.dev",
     repo: "https://github.com/ShiinaSaku/kakehashi",
     tags: ["Hono", "Workers"],

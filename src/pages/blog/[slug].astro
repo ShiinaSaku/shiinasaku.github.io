@@ -14,17 +14,31 @@ export async function getStaticPaths() {
     const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
         (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
     );
-    return posts.map((post, index) => ({
-        params: { slug: post.id },
-        props: {
-            post,
-            olderPost: index < posts.length - 1 ? posts[index + 1] : null,
-            newerPost: index > 0 ? posts[index - 1] : null,
-        },
-    }));
+    return posts.map((post, index) => {
+        const relatedPosts = posts
+            .filter((candidate) => candidate.id !== post.id)
+            .map((candidate) => ({
+                post: candidate,
+                score: candidate.data.tags.filter((tag) => post.data.tags.includes(tag)).length,
+            }))
+            .filter((candidate) => candidate.score > 0)
+            .sort((a, b) => b.score - a.score || b.post.data.date.valueOf() - a.post.data.date.valueOf())
+            .slice(0, 3)
+            .map((candidate) => candidate.post);
+
+        return {
+            params: { slug: post.id },
+            props: {
+                post,
+                olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+                newerPost: index > 0 ? posts[index - 1] : null,
+                relatedPosts,
+            },
+        };
+    });
 }
 
-const { post, olderPost, newerPost } = Astro.props;
+const { post, olderPost, newerPost, relatedPosts } = Astro.props;
 const slug = Astro.params.slug;
 
 if (!post || post.data.draft) {
@@ -60,7 +74,9 @@ const wordCount = getWordCount(body);
                         aria-label="Breadcrumb"
                         class="flex items-center gap-1.5 text-xs text-stone-400"
                     >
-                        <a href="/blog/" class="transition-colors hover:text-accent-700 dark:hover:text-accent-400">Writing</a>
+                        <a href="/" class="transition-colors hover:text-accent-700 dark:hover:text-accent-400">Home</a>
+                        <span class="i-lucide-arrow-right size-3 shrink-0 opacity-50" aria-hidden="true"></span>
+                        <a href="/blog/" class="transition-colors hover:text-accent-700 dark:hover:text-accent-400">Blog</a>
                         <span class="i-lucide-arrow-right size-3 shrink-0 opacity-50" aria-hidden="true"></span>
                         <span class="truncate text-stone-600 dark:text-stone-400">{post.data.title}</span>
                     </nav>
@@ -127,6 +143,22 @@ const wordCount = getWordCount(body);
                             </div>
                         </div>
                     </div>
+
+                    {relatedPosts.length > 0 && (
+                        <section class="mt-12" aria-labelledby="related-heading">
+                            <h2 id="related-heading" class="kicker">Related writing</h2>
+                            <ul class="mt-4 divide-y divide-stone-300/70 overflow-hidden rounded-2xl border hairline dark:divide-white/10">
+                                {relatedPosts.map((related) => (
+                                    <li>
+                                        <a href={`/blog/${related.id}/`} class="block px-5 py-4 transition-colors hover:bg-white/40 dark:hover:bg-white/4">
+                                            <span class="font-display text-base font-bold text-ink dark:text-paper">{related.data.title}</span>
+                                            <span class="mt-1 block text-sm text-stone-500">{related.data.description}</span>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
 
                     {(olderPost || newerPost) && (
                         <nav class="mt-12 grid gap-4 sm:grid-cols-2" aria-label="Post navigation">
